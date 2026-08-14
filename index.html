@@ -898,6 +898,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // and iPhones often export .HEIC files renamed to .jpg. This tries a few
   // sensible fallbacks before giving up on a listed photo, so a small
   // filename/extension mismatch doesn't wipe out the whole gallery.
+  // Each attempt is bounded by a timeout: on flaky mobile connections a
+  // request can stall without ever firing load/error, which would otherwise
+  // hang the whole gallery/slideshow forever (they only render once every
+  // photo has settled).
+  const PHOTO_LOAD_TIMEOUT_MS = 7000;
   function resolvePhoto(originalSrc){
     return new Promise(resolve => {
       const dot = originalSrc.lastIndexOf('.');
@@ -917,8 +922,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (i >= candidates.length){ resolve(null); return; }
         const candidate = candidates[i++];
         const img = new Image();
-        img.onload = () => resolve(candidate);
-        img.onerror = tryNext;
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          img.onload = img.onerror = null;
+          tryNext();
+        }, PHOTO_LOAD_TIMEOUT_MS);
+        img.onload = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(candidate);
+        };
+        img.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          tryNext();
+        };
         img.src = candidate;
       }
       tryNext();
