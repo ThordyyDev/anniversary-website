@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Us — Distance Means Nothing</title>
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   HOW TO CUSTOMIZE THIS SITE
+   1. Scroll to the bottom of this file to the <script> block
+      and edit the CONFIG object — names, date, photos, songs,
+      the "what I miss" list, and the love letter.
+   2. Put your photos inside the /images folder and list their
+      filenames in CONFIG.photos (e.g. "images/us-01.jpg").
+   3. Put your songs inside the /music folder (mp3) and list
+      them in CONFIG.songs. Each song plays during one section
+      of the page, so the soundtrack changes as you scroll.
+   4. Deploy the whole "anniversary-site" folder anywhere that
+      serves static files (GitHub Pages, Netlify, Vercel, etc).
+   ============================================================ */
+
+:root{
+  --rose-deep:#c2185b;
+  --rose:#ec4899;
+  --rose-soft:#ffe3ef;
+  --blush:#fff3f8;
+  --ink:#3a1f2b;
+  --ink-soft:#7a5a68;
+  --gold:#f2b155;
+  --night:#1b1030;
+  --night-soft:#2c1a45;
+  --cream:#fffaf6;
+  --shadow: 0 20px 40px -20px rgba(194,24,91,0.35);
+  --radius: 26px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html{
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  font-family:'Nunito Sans', sans-serif;
+  color:var(--ink);
+  background:var(--blush);
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+h1,h2,h3, .display{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  letter-spacing:-0.01em;
+}
+img{max-width:100%; display:block;}
+button{font-family:inherit; cursor:pointer; border:none; touch-action:manipulation;}
+input[type="range"]{ touch-action:none; }
+.section{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh; /* iOS/Android address-bar aware viewport, falls back above */
+  padding: 8vh 6vw;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.eyebrow{
+  text-transform:uppercase;
+  letter-spacing:0.28em;
+  font-size:0.72rem;
+  font-weight:700;
+  color:var(--rose-deep);
+  margin-bottom:14px;
+}
+.section h2{
+  font-size:clamp(2rem, 4.5vw, 3.2rem);
+  color:var(--rose-deep);
+  margin-bottom:10px;
+}
+.section .sub{
+  color:var(--ink-soft);
+  font-size:1.05rem;
+  max-width:560px;
+  margin-bottom:48px;
+}
+.card{
+  background:var(--cream);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+/* ---------- floating hearts ---------- */
+#heart-layer{
+  position:fixed; inset:0; pointer-events:none; z-index:9999;
+}
+.floating-heart{
+  position:absolute;
+  font-size:22px;
+  animation: float-up 2.6s ease-out forwards;
+  opacity:0.95;
+}
+@keyframes float-up{
+  0%{ transform:translateY(0) scale(0.6) rotate(0deg); opacity:1;}
+  80%{ opacity:0.9;}
+  100%{ transform:translateY(-70vh) scale(1.15) rotate(20deg); opacity:0;}
+}
+
+/* ---------- top nav dots ---------- */
+#nav-dots{
+  position:fixed;
+  right:22px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:14px;
+  z-index:500;
+}
+#nav-dots a{
+  width:9px; height:9px; border-radius:50%;
+  background:rgba(194,24,91,0.25);
+  display:block;
+  transition:all .3s ease;
+}
+#nav-dots a.active{ background:var(--rose-deep); transform:scale(1.5); }
+@media (max-width:720px){ #nav-dots{display:none;} }
+
+/* ---------- mini player ---------- */
+#player{
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+  z-index:800;
+  width:min(420px, 92vw);
+  background:rgba(58,31,43,0.92);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-radius:20px;
+  box-shadow:0 20px 45px -18px rgba(58,31,43,0.55);
+  color:#fff;
+  overflow:hidden;
+  transition:width .35s ease, height .35s ease, border-radius .35s ease,
+             left .4s ease, right .4s ease, bottom .4s ease, transform .35s ease;
+  font-family:'Nunito Sans', sans-serif;
+}
+#player.minimized{
+  left:auto; right:20px; bottom:20px; transform:none;
+  width:60px; height:60px; border-radius:50%;
+  cursor:pointer;
+  box-shadow:0 14px 30px -10px rgba(58,31,43,0.6);
+}
+#player.minimized:hover{ transform:scale(1.06); }
+#player.minimized .bar{
+  padding:0; height:60px; justify-content:center;
+}
+#player.minimized .meta,
+#player.minimized .controls,
+#player.minimized .expand-btn,
+#player.minimized .progress-row,
+#player.minimized .volume-row,
+#player.minimized .playlist{
+  display:none !important;
+}
+#player.minimized .vinyl{
+  position:absolute; inset:0; width:100%; height:100%; margin:0; border-width:2px;
+}
+#player.minimized .mini-dot{
+  display:block;
+}
+.mini-dot{
+  display:none; position:absolute; top:2px; right:2px; width:12px; height:12px;
+  border-radius:50%; background:#4ade80; border:2px solid var(--night);
+  z-index:2;
+}
+.mini-dot.paused{ background:#9ca3af; }
+#player .bar{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 14px;
+  position:relative;
+}
+#player .vinyl{
+  width:44px; height:44px; border-radius:50%; flex-shrink:0;
+  background:radial-gradient(circle at center, var(--rose-deep) 0 6px, #1b1030 7px 22px);
+  border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  animation:spin-vinyl 6s linear infinite;
+  animation-play-state:paused;
+}
+#player.playing .vinyl{ animation-play-state:running; }
+#player .vinyl::after{
+  content:''; width:6px; height:6px; border-radius:50%; background:#fff;
+}
+@keyframes spin-vinyl{ to{ transform:rotate(360deg); } }
+#player .meta{ flex:1; min-width:0; text-align:left; }
+#player .track-title{
+  font-size:0.86rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#player .track-artist{
+  font-size:0.68rem; color:#e6c9d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#player .controls{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+#player .controls button{
+  background:none; color:#fff; width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+  transition:background .2s ease;
+}
+#player .controls button:hover{ background:rgba(255,255,255,0.12); }
+#player .controls .play-pause{
+  width:38px; height:38px; background:var(--rose); font-size:16px;
+}
+#player .controls .play-pause:hover{ background:var(--rose-deep); }
+#player .header-btns{ display:flex; align-items:center; gap:2px; flex-shrink:0; }
+#player .expand-btn, #player .minimize-btn{
+  background:none; color:#e6c9d6; width:26px; height:26px; font-size:12px; flex-shrink:0;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  transition:background .2s ease;
+}
+#player .expand-btn:hover, #player .minimize-btn:hover{ background:rgba(255,255,255,0.12); }
+#player .progress-row{
+  display:flex; align-items:center; gap:8px;
+  padding:0 14px 10px;
+}
+#player .time{ font-size:0.62rem; color:#e6c9d6; width:32px; flex-shrink:0; }
+#player .time.end{ text-align:right; }
+#player input[type="range"].seek{
+  -webkit-appearance:none; appearance:none; flex:1; height:4px; border-radius:4px;
+  background:rgba(255,255,255,0.2); outline:none;
+}
+#player input[type="range"].seek::-webkit-slider-thumb{
+  -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:var(--gold); cursor:pointer;
+}
+#player .playlist{
+  max-height:0; overflow:hidden; transition:max-height .35s ease;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+#player.expanded .playlist{ max-height:260px; overflow-y:auto; }
+#player .playlist-item{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; cursor:pointer; text-align:left;
+  transition:background .2s ease;
+}
+#player .playlist-item:hover{ background:rgba(255,255,255,0.06); }
+#player .playlist-item.active{ background:rgba(236,72,153,0.18); }
+#player .playlist-item .idx{ width:18px; font-size:0.72rem; color:#e6c9d6; flex-shrink:0; }
+#player .playlist-item .info{ flex:1; min-width:0; }
+#player .playlist-item .info .t{ font-size:0.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#player .playlist-item .info .a{ font-size:0.65rem; color:#e6c9d6; }
+#player .playlist-item .eq{ display:flex; gap:2px; align-items:flex-end; height:12px; width:14px; flex-shrink:0; }
+#player .playlist-item .eq span{ width:3px; background:var(--rose); animation:eq-bounce 0.9s ease-in-out infinite; }
+#player .playlist-item.active .eq span{ display:block; }
+#player .playlist-item .eq span:nth-child(1){ animation-delay:0s; height:40%; }
+#player .playlist-item .eq span:nth-child(2){ animation-delay:.2s; height:100%; }
+#player .playlist-item .eq span:nth-child(3){ animation-delay:.4s; height:65%; }
+@keyframes eq-bounce{ 0%,100%{ transform:scaleY(0.4);} 50%{ transform:scaleY(1);} }
+#player .volume-row{
+  display:flex; align-items:center; gap:8px; padding:0 14px 12px;
+}
+#player .volume-row input[type="range"]{
+  -webkit-appearance:none; appearance:none; width:80px; height:4px; border-radius:4px;
+  background:rgba(255,255,255,0.2); outline:none;
+}
+#player .volume-row input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:11px; height:11px; border-radius:50%; background:#fff; cursor:pointer;
+}
+#player-start-hint{
+  position:fixed; left:50%; bottom:92px; transform:translateX(-50%);
+  z-index:799; background:#fff; color:var(--rose-deep); font-weight:700;
+  font-size:0.78rem; padding:8px 16px; border-radius:20px; box-shadow:var(--shadow);
+  opacity:0; pointer-events:none; transition:opacity .4s ease;
+  white-space:nowrap;
+}
+#player-start-hint.show{ opacity:1; }
+@media (max-width:520px){
+  #player{ width:94vw; bottom:12px; }
+  #player.minimized{ width:56px; height:56px; bottom:16px; right:16px; }
+  #player .volume-row{ display:none; }
+}
+
+/* ================= HERO ================= */
+#hero{
+  background: radial-gradient(circle at 20% 20%, #ffd8ea 0%, transparent 45%),
+              radial-gradient(circle at 80% 80%, #ffe9c9 0%, transparent 40%),
+              linear-gradient(160deg, var(--rose-soft), var(--blush) 60%);
+  overflow:hidden;
+}
+#hero .slideshow{
+  position:absolute; inset:0; z-index:0;
+}
+#hero .slideshow img{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:0; transition:opacity 2s ease-in-out;
+}
+#hero .slideshow img.active{ opacity:0.28; }
+#hero .slideshow::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(255,243,248,0.55), rgba(255,243,248,0.92));
+}
+#hero .content{ position:relative; z-index:2; }
+#hero .together-since{
+  font-size:0.85rem; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--rose-deep); font-weight:800; margin-bottom:18px;
+}
+#hero h1{
+  font-size:clamp(2.6rem, 7vw, 5.2rem);
+  color:var(--rose-deep);
+  line-height:1.05;
+}
+#hero .names{
+  font-size:clamp(1rem,2.2vw,1.35rem);
+  color:var(--ink-soft);
+  margin:18px 0 36px;
+}
+#love-btn{
+  background:var(--cream);
+  border:2px solid var(--rose);
+  color:var(--rose-deep);
+  font-weight:800;
+  font-size:1.05rem;
+  padding:16px 34px;
+  border-radius:100px;
+  box-shadow:var(--shadow);
+  transition:transform .2s ease, background .2s ease;
+}
+#love-btn:hover{ transform:translateY(-3px) scale(1.03); background:#fff; }
+.scroll-cue{
+  position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+  font-size:0.72rem; letter-spacing:0.25em; text-transform:uppercase;
+  color:var(--rose-deep); opacity:0.7;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.scroll-cue span{
+  width:1px; height:30px; background:var(--rose-deep);
+  animation:pulse-line 1.6s ease-in-out infinite;
+}
+@keyframes pulse-line{0%,100%{opacity:.3} 50%{opacity:1}}
+
+/* ================= COUNTER ================= */
+#counter{ background:var(--blush); }
+.counter-grid{
+  display:grid; grid-template-columns:repeat(6,1fr); gap:16px;
+  max-width:760px; width:100%;
+}
+.counter-grid .cell{
+  background:var(--rose-soft);
+  border-radius:18px; padding:22px 8px;
+}
+.counter-grid .num{
+  font-family:'Fraunces', serif; font-size:clamp(1.6rem,4vw,2.6rem);
+  color:var(--rose-deep); font-weight:600;
+}
+.counter-grid .label{
+  font-size:0.66rem; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--ink-soft); margin-top:4px;
+}
+@media (max-width:640px){
+  .counter-grid{ grid-template-columns:repeat(3,1fr); }
+}
+
+/* ================= GALLERY ================= */
+#gallery{ background:var(--blush); }
+.gallery-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px; width:100%; max-width:980px;
+}
+.gallery-grid figure{
+  border-radius:18px; overflow:hidden; aspect-ratio:1/1;
+  box-shadow:var(--shadow); cursor:pointer; position:relative;
+}
+.gallery-grid img{ width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
+.gallery-grid figure:hover img{ transform:scale(1.08); }
+.gallery-empty{
+  padding:60px 30px; color:var(--ink-soft); font-style:italic;
+}
+#lightbox{
+  position:fixed; inset:0; background:rgba(27,16,48,0.92); z-index:2000;
+  display:none; align-items:center; justify-content:center; padding:5vw;
+}
+#lightbox.open{ display:flex; }
+#lightbox img{ max-height:88vh; border-radius:16px; }
+#lightbox-close{
+  position:absolute; top:24px; right:30px; color:#fff; font-size:2rem;
+  background:none;
+}
+
+/* ================= MISS YOU LIST ================= */
+#missyou{ background:var(--rose-soft); }
+.miss-list{ width:100%; max-width:620px; display:flex; flex-direction:column; gap:14px; }
+.miss-item{
+  display:flex; align-items:center; gap:16px; text-align:left;
+  background:var(--cream); border-radius:18px; padding:18px 22px;
+  box-shadow:var(--shadow);
+}
+.miss-item .icon{
+  width:42px; height:42px; border-radius:50%; background:var(--rose-soft);
+  display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;
+}
+.miss-item p{ font-weight:700; color:var(--ink); font-size:0.98rem; }
+
+/* ================= MOON ================= */
+#moon{
+  background:linear-gradient(180deg, var(--night), var(--night-soft));
+  color:#fff;
+}
+#moon .eyebrow{ color:var(--gold); }
+#moon h2{ color:#fff; }
+#moon .sub{ color:#d8c9ec; }
+.stars{ position:absolute; inset:0; z-index:0; overflow:hidden; }
+.star{
+  position:absolute; width:2px; height:2px; background:#fff; border-radius:50%;
+  animation:twinkle 3s ease-in-out infinite;
+}
+.star.gold{ background:var(--gold); }
+@keyframes twinkle{ 0%,100%{opacity:.15} 50%{opacity:1} }
+.aurora{
+  position:absolute; border-radius:50%; filter:blur(60px); opacity:0.35;
+  animation:drift 18s ease-in-out infinite alternate;
+}
+.aurora.a1{ width:280px; height:280px; background:var(--rose); top:-60px; left:-40px; }
+.aurora.a2{ width:240px; height:240px; background:#6a4bd6; bottom:-60px; right:-30px; animation-duration:22s; animation-delay:2s; }
+.aurora.a3{ width:200px; height:200px; background:var(--gold); top:40%; left:60%; animation-duration:26s; animation-delay:4s; }
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(30px,-24px) scale(1.15); }
+}
+.shooting-star{
+  position:absolute; width:3px; height:3px; border-radius:50%; background:#fff;
+  box-shadow:0 0 6px 2px rgba(255,255,255,0.7);
+  opacity:0; z-index:1;
+}
+.shooting-star::before{
+  content:''; position:absolute; top:50%; right:0; width:110px; height:1px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.9), transparent);
+  transform:translateY(-50%);
+}
+.shooting-star.go{
+  animation:shoot 1.7s cubic-bezier(.2,.6,.3,1) forwards;
+}
+@keyframes shoot{
+  0%{ transform:translate(0,0); opacity:1; }
+  85%{ opacity:1; }
+  100%{ transform:translate(-360px,240px); opacity:0; }
+}
+#moon .content{ position:relative; z-index:1; }
+#moon-canvas{
+  filter:drop-shadow(0 0 40px rgba(242,177,85,0.35));
+  margin-bottom:28px;
+}
+.moon-facts{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+.moon-facts .fact{
+  background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+  border-radius:16px; padding:16px 26px; min-width:150px;
+}
+.moon-facts .fact .val{ font-family:'Fraunces',serif; font-size:1.5rem; color:var(--gold); }
+.moon-facts .fact .lbl{ font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:#c9b6e3; margin-top:4px; }
+
+/* ================= LETTER (interactive envelope) ================= */
+#letter{ background:var(--blush); }
+.envelope-wrap{
+  display:flex; flex-direction:column; align-items:center; gap:18px;
+}
+.envelope{
+  position:relative; width:min(300px, 78vw); height:190px;
+  cursor:pointer;
+  perspective:1000px;
+}
+.envelope-shadow{
+  position:absolute; bottom:-14px; left:8%; width:84%; height:16px;
+  background:radial-gradient(ellipse at center, rgba(58,31,43,0.25), transparent 70%);
+  filter:blur(2px);
+}
+.envelope-back{
+  position:absolute; inset:0; background:linear-gradient(160deg,#fff,var(--rose-soft));
+  border-radius:12px; box-shadow:var(--shadow); overflow:hidden;
+}
+.envelope-back::before, .envelope-back::after{
+  content:''; position:absolute; bottom:0; width:0; height:0;
+  border-bottom:95px solid rgba(236,72,153,0.12);
+}
+.envelope-back::before{ left:0; border-left:150px solid transparent; }
+.envelope-back::after{ right:0; border-right:150px solid transparent; }
+.envelope-letter{
+  position:absolute; left:8%; right:8%; top:14px; bottom:14px;
+  background:var(--cream); border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.08);
+  transition:transform .55s cubic-bezier(.2,.7,.3,1);
+  transform:translateY(0);
+  display:flex; align-items:center; justify-content:center;
+  padding:14px; text-align:center;
+}
+.envelope-letter p{
+  font-family:'Fraunces',serif; font-style:italic; font-size:0.85rem; color:var(--ink-soft);
+}
+.envelope.open .envelope-letter{ transform:translateY(-56px) scale(1.03); }
+.envelope-flap{
+  position:absolute; top:0; left:0; width:100%; height:0; z-index:3;
+  border-left:150px solid transparent;
+  border-right:150px solid transparent;
+  border-top:95px solid var(--rose);
+  transform-origin:top center;
+  transition:transform .6s cubic-bezier(.3,.6,.3,1);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+}
+.envelope.open .envelope-flap{ transform:rotateX(180deg); }
+.wax-seal{
+  position:absolute; top:58px; left:50%; transform:translate(-50%,-50%);
+  width:44px; height:44px; border-radius:50%;
+  background:var(--rose-deep); color:#fff; z-index:4;
+  display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  box-shadow:0 3px 8px rgba(194,24,91,0.4);
+  transition:opacity .3s ease, transform .3s ease;
+}
+.envelope.open .wax-seal{ opacity:0; transform:translate(-50%,-50%) scale(0.5); }
+.envelope-hint{
+  font-size:0.85rem; color:var(--rose-deep); font-weight:700;
+  animation:hint-bounce 1.8s ease-in-out infinite;
+}
+@keyframes hint-bounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(4px); } }
+
+.letter-modal{
+  position:fixed; inset:0; z-index:2500; background:rgba(58,31,43,0.55);
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:6vw;
+  opacity:0; pointer-events:none; transition:opacity .35s ease;
+}
+.letter-modal.open{ opacity:1; pointer-events:auto; }
+.letter-modal-card{
+  max-width:600px; width:100%; padding:52px 40px;
+  background:var(--cream); border-radius:var(--radius); box-shadow:0 30px 70px -20px rgba(0,0,0,0.5);
+  text-align:left; position:relative;
+  transform:translateY(30px) scale(0.94); opacity:0;
+  transition:all .45s cubic-bezier(.2,.7,.3,1);
+  max-height:82vh; overflow-y:auto;
+}
+.letter-modal.open .letter-modal-card{ transform:translateY(0) scale(1); opacity:1; }
+.letter-modal-card::before{
+  content:'"'; font-family:'Fraunces',serif; font-size:6rem; color:var(--rose-soft);
+  position:absolute; top:6px; left:20px; line-height:1;
+}
+#letter-close{
+  position:absolute; top:16px; right:18px; background:none; font-size:1.6rem;
+  color:var(--ink-soft); width:34px; height:34px; border-radius:50%;
+  transition:background .2s ease;
+}
+#letter-close:hover{ background:var(--rose-soft); }
+.letter-body{
+  font-family:'Fraunces', serif; font-style:italic; font-size:1.12rem;
+  line-height:1.85; color:var(--ink); white-space:pre-line; position:relative; z-index:1;
+}
+.letter-sign{ margin-top:26px; text-align:right; color:var(--rose-deep); font-weight:800; }
+
+/* ================= WHEEL ================= */
+#wheel-section{ background:var(--rose-soft); }
+.wheel-wrap{ position:relative; width:min(320px,72vw); aspect-ratio:1/1; margin-bottom:18px; }
+.wheel-pointer{
+  position:absolute; top:-4px; left:50%; transform:translateX(-50%);
+  width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent;
+  border-top:22px solid var(--night); z-index:3;
+}
+#wheel{
+  width:100%; height:100%; border-radius:50%; border:6px solid #fff;
+  box-shadow:var(--shadow); transition:transform 4.5s cubic-bezier(.17,.67,.16,1);
+}
+#spin-btn{
+  background:var(--rose-deep); color:#fff; font-weight:800; padding:16px 36px;
+  border-radius:100px; box-shadow:var(--shadow); font-size:1rem;
+}
+#spin-btn:disabled{ opacity:0.6; cursor:not-allowed; }
+#wheel-result{
+  margin-top:22px; font-family:'Fraunces',serif; font-size:1.3rem; color:var(--rose-deep);
+  min-height:1.6em;
+}
+
+/* ================= COMPATIBILITY ================= */
+#compat{ background:var(--blush); }
+.compat-card{ width:100%; max-width:420px; }
+.compat-card input{
+  width:100%; padding:16px 18px; border-radius:14px; border:2px solid var(--rose-soft);
+  font-size:1rem; margin-bottom:14px; background:var(--cream); color:var(--ink);
+}
+.compat-card input:focus{ outline:none; border-color:var(--rose); }
+#compat-btn{
+  width:100%; background:var(--rose); color:#fff; font-weight:800;
+  padding:16px; border-radius:14px; font-size:1rem;
+}
+#compat-result{
+  margin-top:24px; display:none;
+}
+#compat-result.show{ display:block; }
+.compat-ring{
+  width:140px; height:140px; border-radius:50%; margin:0 auto 14px;
+  display:flex; align-items:center; justify-content:center;
+  background:conic-gradient(var(--rose) calc(var(--pct) * 1%), var(--rose-soft) 0);
+}
+.compat-ring .inner{
+  width:112px; height:112px; border-radius:50%; background:var(--cream);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fraunces',serif; font-size:1.7rem; color:var(--rose-deep); font-weight:600;
+}
+#compat-msg{ color:var(--ink-soft); font-weight:600; }
+
+/* ================= FOOTER ================= */
+#final{
+  background:linear-gradient(160deg, var(--rose), var(--rose-deep));
+  color:#fff; min-height:60vh;
+}
+#final h2{ color:#fff; }
+#final .sub{ color:#ffe0ee; }
+#final .big-heart{ font-size:3rem; margin-bottom:18px; animation:beat 1.4s ease-in-out infinite; }
+@keyframes beat{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+#final .until{ font-size:0.95rem; color:#ffe0ee; margin-top:26px; }
+
+/* Reveal-on-scroll */
+.reveal{ opacity:0; transform:translateY(28px); transition:all .8s ease; }
+.reveal.in{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="heart-layer"></div>
+
+<nav id="nav-dots">
+  <a href="#hero" data-label="Home"></a>
+  <a href="#counter" data-label="Time"></a>
+  <a href="#gallery" data-label="Gallery"></a>
+  <a href="#missyou" data-label="Miss You"></a>
+  <a href="#moon" data-label="Moon"></a>
+  <a href="#letter" data-label="Letter"></a>
+  <a href="#wheel-section" data-label="Wheel"></a>
+  <a href="#compat" data-label="Compatibility"></a>
+  <a href="#final" data-label="End"></a>
+</nav>
+
+<div id="player-start-hint">Tap ▶ to start our soundtrack</div>
+<div id="player">
+  <div class="bar">
+    <div class="vinyl"></div>
+    <span class="mini-dot paused" id="p-mini-dot"></span>
+    <div class="meta">
+      <div class="track-title" id="p-title">—</div>
+      <div class="track-artist" id="p-artist">—</div>
+    </div>
+    <div class="controls">
+      <button id="p-prev" aria-label="Previous">⏮</button>
+      <button id="p-play" class="play-pause" aria-label="Play">▶</button>
+      <button id="p-next" aria-label="Next">⏭</button>
+    </div>
+    <div class="header-btns">
+      <button id="p-expand" class="expand-btn" aria-label="Show playlist">▲</button>
+      <button id="p-minimize" class="minimize-btn" aria-label="Minimize player" title="Minimize">–</button>
+    </div>
+  </div>
+  <div class="progress-row">
+    <span class="time" id="p-current">0:00</span>
+    <input type="range" class="seek" id="p-seek" min="0" max="100" value="0">
+    <span class="time end" id="p-duration">0:00</span>
+  </div>
+  <div class="volume-row">
+    <span style="font-size:13px;">🔉</span>
+    <input type="range" id="p-volume" min="0" max="100" value="55">
+  </div>
+  <div class="playlist" id="p-playlist"></div>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="section" id="hero">
+  <div class="slideshow" id="hero-slideshow"></div>
+  <div class="content">
+    <div class="together-since" id="together-since"></div>
+    <h1>Distance Means Nothing</h1>
+    <p class="names" id="hero-names"></p>
+    <button id="love-btn">💗 I Love You</button>
+  </div>
+  <div class="scroll-cue"><span></span>scroll</div>
+</section>
+
+<!-- ================= COUNTER ================= -->
+<section class="section reveal" id="counter">
+  <div class="eyebrow">Time together</div>
+  <h2>Every Second Counts</h2>
+  <p class="sub">We've been together for</p>
+  <div class="counter-grid">
+    <div class="cell"><div class="num" id="c-years">00</div><div class="label">Years</div></div>
+    <div class="cell"><div class="num" id="c-months">00</div><div class="label">Months</div></div>
+    <div class="cell"><div class="num" id="c-days">00</div><div class="label">Days</div></div>
+    <div class="cell"><div class="num" id="c-hours">00</div><div class="label">Hours</div></div>
+    <div class="cell"><div class="num" id="c-minutes">00</div><div class="label">Minutes</div></div>
+    <div class="cell"><div class="num" id="c-seconds">00</div><div class="label">Seconds</div></div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section class="section reveal" id="gallery">
+  <div class="eyebrow">Our memories</div>
+  <h2>A Little Slideshow</h2>
+  <p class="sub">Every picture, a day we were closer than the miles suggested.</p>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<div id="lightbox"><button id="lightbox-close">&times;</button><img id="lightbox-img" src="" alt=""></div>
+
+<!-- ================= MISS YOU ================= -->
+<section class="section reveal" id="missyou">
+  <div class="eyebrow">What I miss</div>
+  <h2>What I Miss About You</h2>
+  <p class="sub">The things I can't wait to feel again when we're finally together</p>
+  <div class="miss-list" id="miss-list"></div>
+</section>
+
+<!-- ================= MOON ================= -->
+<section class="section reveal" id="moon">
+  <div class="stars" id="stars"></div>
+  <div class="content">
+    <div class="eyebrow">Look up tonight</div>
+    <h2>The Moon Tonight</h2>
+    <p class="sub">Wherever you are, we're looking at the same sky</p>
+    <svg id="moon-canvas" width="180" height="180" viewBox="0 0 100 100"></svg>
+    <div class="moon-facts">
+      <div class="fact"><div class="val" id="moon-phase-name">—</div><div class="lbl">Phase</div></div>
+      <div class="fact"><div class="val" id="moon-illum">—</div><div class="lbl">Illumination</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LETTER ================= -->
+<section class="section reveal" id="letter">
+  <div class="eyebrow">A little note</div>
+  <h2>Something I Want You to Know</h2>
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="envelope-shadow"></div>
+      <div class="envelope-back"></div>
+      <div class="envelope-letter"><p>You have a letter waiting...</p></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">💌</div>
+    </div>
+    <p class="envelope-hint">Tap the envelope to open it</p>
+  </div>
+</section>
+
+<div id="letter-modal" class="letter-modal">
+  <div class="letter-modal-card">
+    <button id="letter-close" aria-label="Close letter">&times;</button>
+    <div class="letter-body" id="letter-body"></div>
+    <div class="letter-sign" id="letter-sign"></div>
+  </div>
+</div>
+
+<!-- ================= WHEEL ================= -->
+<section class="section reveal" id="wheel-section">
+  <div class="eyebrow">Planning ahead</div>
+  <h2>Next Time We Meet</h2>
+  <p class="sub">Let fate decide our next adventure together</p>
+  <div class="wheel-wrap">
+    <div class="wheel-pointer"></div>
+    <svg id="wheel" viewBox="0 0 100 100"></svg>
+  </div>
+  <button id="spin-btn">Spin for Our Next Adventure</button>
+  <div id="wheel-result"></div>
+</section>
+
+<!-- ================= COMPATIBILITY ================= -->
+<section class="section reveal" id="compat">
+  <div class="eyebrow">Just for fun</div>
+  <h2>Compatibility Calculator</h2>
+  <p class="sub">As if we needed a number to know it, but let's see anyway</p>
+  <div class="compat-card">
+    <input type="text" id="compat-a" placeholder="Your name">
+    <input type="text" id="compat-b" placeholder="Their name">
+    <button id="compat-btn">Calculate Compatibility</button>
+    <div id="compat-result">
+      <div class="compat-ring" id="compat-ring" style="--pct:0"><div class="inner" id="compat-pct">0%</div></div>
+      <p id="compat-msg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<section class="section reveal" id="final">
+  <div class="big-heart">💞</div>
+  <h2>To Be Continued...</h2>
+  <p class="sub">Every mile between us is just proof of how much we're willing to cross for each other.</p>
+  <button id="love-btn-2" style="background:#fff;color:var(--rose-deep);font-weight:800;padding:16px 34px;border-radius:100px;">Send a Heart</button>
+  <p class="until" id="final-until"></p>
+</section>
+
+<script>
+/* ============================================================
+   CONFIG — edit everything here. No need to touch the code below.
+   ============================================================ */
+const CONFIG = {
+  yourName: "Jhuly Godinez III",
+  partnerName: "Sasithon Saenyothaka",
+
+  // When your relationship started (YYYY-MM-DDTHH:MM:SS)
+  startDate: "2025-08-14T00:00:00",
+
+  // Photos: add files into the /images folder and list them here.
+  // If a file is missing, it's simply skipped — no errors.
+  photos: [
+    "images/me1.jpg",
+    "images/me2.jpg",
+    "images/me3.jpg",
+    "images/m4.jpg",
+    "images/me5.jpg",
+    "images/me6.jpg",
+    "images/me7.jpg",
+    "images/us1.jpg",
+    "images/us2.jpg",
+    "images/us3.jpg",
+    "images/us4.jpg",
+    "images/us5.jpg",
+    "images/us6.jpg",
+    "images/us7.jpg",
+    "images/her1.jpg",
+    "images/her2.jpg",
+    "images/her3.jpg",
+    "images/her4.jpg",
+    "images/rb1.jpg",
+    "images/rb2.jpg",
+    "images/rb3.jpg"
+    
+  ],
+
+  // Playlist for the mini player (bottom of the page).
+  // Add mp3 files into /music and list them here — title/artist are just
+  // display text, edit them to whatever you like.
+  playlist: [
+    { src: "music/about_you.mp3", title: "About You",  artist: "The 1975" },
+    { src: "music/ladykillers.mp3", title: "Ladykillers", artist: "G-Eazy" },
+    { src: "music/tblr.mp3",      title: "TmblrGirls",        artist: "G-Eazy" },
+    { src: "music/two.mp3",       title: "เราสองสามคน",          artist: "Asanee & Wasan" },
+    { src: "music/you.mp3",       title: "เธอ",          artist: "COCKTAIL" }
+  ],
+
+  missYou: [
+    { icon: "🤗", text: "Your warm hugs that make everything better" },
+    { icon: "🎧", text: "Hearing your voice in person, not through a screen" },
+    { icon: "💬", text: "Our late night conversations, face to face" },
+    { icon: "☀️", text: "Waking up next to you in the morning" },
+    { icon: "🚶", text: "Holding your hand while we walk together" },
+    { icon: "🍜", text: "Sharing a meal that isn't over video call" }
+  ],
+
+  loveLetter: `To My Babyyyy,
+
+Happy 1st anniversary, my babyy. ❤️
+
+I honestly can’t believe that it has already been one year since we started this journey together. One year of loving each other, calling each other, laughing together, missing each other, and going through so many ups and downs. Even though we’re far away from each other, somehow, you’ve become such a big part of my everyday life.
+
+One of my favorite things about us is our calls. I love being able to hear your voice and spend time with you, even when we’re miles apart. Sometimes we don’t even have to do anything special. Just talking to you and knowing that you’re there already makes my day better. I’m always looking forward to the next time we get to call, and even more, I can’t wait for the day when we won’t have to rely on a screen just to be together.
+
+I really can’t wait to finally meet you soon. I think about that moment a lot—the moment I can finally see you in person, hold you, and spend time with you without having to say goodbye through a call. After everything we’ve been through together, I know that moment will mean so much to me.
+
+We’ve had our ups and downs. We’ve had moments when things weren’t easy, moments when we misunderstood each other, and moments when we had to work harder to understand and love one another. But despite all of that, we’re still here. We still choose each other. We still manage to love each other every day. And honestly, that means so much to me.
+
+You are one of the most wonderful people I’ve ever met. I admire how hardworking you are and how strong you can be, even when things get difficult. I’m proud of you, and I hope you always remember that you have someone who believes in you and supports you.
+
+I know I’m not a perfect boyfriend. I know there are times when I make mistakes or when I could have done better. But I want you to know that I’m always trying my very best for us. I’m still learning how to be a better boyfriend, a better partner, and someone who deserves the love you give me. I may not always get everything right, but I promise that my love for you is real.
+
+I love you so, so much. More than I probably know how to put into words. And after one year, I still want you. I still want to hear your voice every day. I still want to make memories with you. I still want to see you, hold you, and experience life with you.
+
+Thank you for staying with me through the good days and the difficult ones. Thank you for loving me, understanding me, and being you.
+
+One year down, and I hope we have many, many more to go.
+
+Happy 1st anniversary, my love.
+
+I love you so muchh. ❤️
+
+`,
+  letterSign: "Always Yours, Hiro" ,
+
+  spinOptions: [
+    "Explore Sisaket",
+    "Go on Hiking Together",
+    "Go to the Gym",
+    "Teach me Motorcycleee",
+    "Eat more Thai Food",
+    "Sunset Watching",
+  ]
+};
+
+/* ============================================================
+   Below this line is the site engine — safe to leave as is.
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+
+  // ---------- header text ----------
+  const start = new Date(CONFIG.startDate);
+  document.getElementById('hero-names').textContent = `${CONFIG.yourName} & ${CONFIG.partnerName}`;
+  document.getElementById('together-since').textContent =
+    `Together since ${start.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}`;
+  document.getElementById('letter-body').textContent = CONFIG.loveLetter;
+  document.getElementById('letter-sign').textContent = `— ${CONFIG.letterSign}`;
+
+  // ---------- resilient photo loading ----------
+  // Netlify's servers are case-sensitive (unlike previewing on Windows/Mac),
+  // and iPhones often export .HEIC files renamed to .jpg. This tries a few
+  // sensible fallbacks before giving up on a listed photo, so a small
+  // filename/extension mismatch doesn't wipe out the whole gallery.
+  function resolvePhoto(originalSrc){
+    return new Promise(resolve => {
+      const dot = originalSrc.lastIndexOf('.');
+      const base = dot > -1 ? originalSrc.slice(0, dot) : originalSrc;
+      const origExt = dot > -1 ? originalSrc.slice(dot + 1) : '';
+      const candidates = [...new Set([
+        originalSrc,
+        base + '.' + origExt.toLowerCase(),
+        base + '.' + origExt.toUpperCase(),
+        base + '.jpg', base + '.JPG',
+        base + '.jpeg', base + '.JPEG',
+        base + '.png', base + '.PNG',
+        base + '.webp', base + '.WEBP'
+      ])];
+      let i = 0;
+      function tryNext(){
+        if (i >= candidates.length){ resolve(null); return; }
+        const candidate = candidates[i++];
+        const img = new Image();
+        img.onload = () => resolve(candidate);
+        img.onerror = tryNext;
+        img.src = candidate;
+      }
+      tryNext();
+    });
+  }
+
+  // Resolve every configured photo once, then build the hero slideshow and
+  // the gallery from whichever ones actually loaded.
+  const resolvedPhotosPromise = Promise.all(CONFIG.photos.map(resolvePhoto))
+    .then(results => results.filter(Boolean));
+
+  // ---------- hero slideshow ----------
+  const slideshow = document.getElementById('hero-slideshow');
+  let heroSlides = [];
+  let heroIndex = 0;
+  function rotateHero(){
+    if (heroSlides.length === 0) return;
+    heroSlides.forEach(s => s.classList.remove('active'));
+    heroIndex = (heroIndex + 1) % heroSlides.length;
+    heroSlides[heroIndex].classList.add('active');
+  }
+
+  // ---------- gallery ----------
+  const galleryGrid = document.getElementById('gallery-grid');
+  function openLightbox(src){ lightboxImg.src = src; lightbox.classList.add('open'); }
+
+  resolvedPhotosPromise.then(goodSrcs => {
+    if (goodSrcs.length === 0){
+      galleryGrid.innerHTML = '<p class="gallery-empty">No photos found yet. Put your images in the /images folder, matching the filenames in CONFIG.photos exactly (Netlify is case-sensitive) — and avoid iPhone .HEIC files, convert them to .jpg or .png first. ✨</p>';
+      return;
+    }
+    goodSrcs.forEach(src => {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      slideshow.appendChild(img);
+      heroSlides.push(img);
+
+      const fig = document.createElement('figure');
+      const gimg = document.createElement('img');
+      gimg.src = src;
+      gimg.alt = '';
+      gimg.loading = 'lazy';
+      fig.appendChild(gimg);
+      fig.addEventListener('click', () => openLightbox(src));
+      galleryGrid.appendChild(fig);
+    });
+    setTimeout(rotateHero, 300);
+    setInterval(rotateHero, 4500);
+  });
+
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  document.getElementById('lightbox-close').addEventListener('click', () => lightbox.classList.remove('open'));
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+
+  // ---------- miss you list ----------
+  const missList = document.getElementById('miss-list');
+  CONFIG.missYou.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'miss-item';
+    div.innerHTML = `<div class="icon">${item.icon}</div><p>${item.text}</p>`;
+    missList.appendChild(div);
+  });
+
+  // ---------- interactive letter (envelope + modal) ----------
+  const envelope = document.getElementById('envelope');
+  const letterModal = document.getElementById('letter-modal');
+  const letterClose = document.getElementById('letter-close');
+  const envelopeHint = document.querySelector('.envelope-hint');
+  let envelopeOpened = false;
+
+  function openEnvelope(){
+    if (envelopeOpened) return;
+    envelopeOpened = true;
+    envelope.classList.add('open');
+    if (envelopeHint) envelopeHint.textContent = 'Tap to read it again';
+    const rect = envelope.getBoundingClientRect();
+    burstHearts(rect.left + rect.width/2, rect.top);
+    setTimeout(() => {
+      letterModal.classList.add('open');
+    }, 550);
+  }
+  function closeModal(){
+    letterModal.classList.remove('open');
+    // reseal the envelope shortly after so it can be opened again like new
+    setTimeout(() => {
+      envelope.classList.remove('open');
+      envelopeOpened = false;
+      if (envelopeHint) envelopeHint.textContent = 'Tap the envelope to open it';
+    }, 400);
+  }
+  envelope.addEventListener('click', () => {
+    if (!envelopeOpened) openEnvelope();
+    else letterModal.classList.add('open'); // envelope mid-reseal — just reopen the note
+  });
+  envelope.setAttribute('tabindex', '0');
+  envelope.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); envelope.click(); } });
+  letterClose.addEventListener('click', closeModal);
+  letterModal.addEventListener('click', e => { if (e.target === letterModal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && letterModal.classList.contains('open')) closeModal(); });
+
+  // ---------- live counter ----------
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function updateCounter(){
+    const now = new Date();
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    let days = now.getDate() - start.getDate();
+    let hours = now.getHours() - start.getHours();
+    let minutes = now.getMinutes() - start.getMinutes();
+    let seconds = now.getSeconds() - start.getSeconds();
+    if (seconds < 0){ seconds += 60; minutes--; }
+    if (minutes < 0){ minutes += 60; hours--; }
+    if (hours < 0){ hours += 24; days--; }
+    if (days < 0){
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonth; months--;
+    }
+    if (months < 0){ months += 12; years--; }
+    document.getElementById('c-years').textContent = pad(Math.max(years,0));
+    document.getElementById('c-months').textContent = pad(Math.max(months,0));
+    document.getElementById('c-days').textContent = pad(Math.max(days,0));
+    document.getElementById('c-hours').textContent = pad(Math.max(hours,0));
+    document.getElementById('c-minutes').textContent = pad(Math.max(minutes,0));
+    document.getElementById('c-seconds').textContent = pad(Math.max(seconds,0));
+  }
+  updateCounter();
+  setInterval(updateCounter, 1000);
+
+  // ---------- final countdown-ish footer note ----------
+  document.getElementById('final-until').textContent =
+    `Loving you since ${start.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})} — and counting.`;
+
+  // ---------- floating hearts ----------
+  const heartLayer = document.getElementById('heart-layer');
+  function burstHearts(x, y, count = 14){
+    for (let i = 0; i < count; i++){
+      const h = document.createElement('div');
+      h.className = 'floating-heart';
+      h.textContent = ['💗','💕','💖','❤️','💘'][Math.floor(Math.random()*5)];
+      h.style.left = (x + (Math.random()*160 - 80)) + 'px';
+      h.style.top = y + 'px';
+      h.style.fontSize = (16 + Math.random()*18) + 'px';
+      h.style.animationDuration = (2 + Math.random()*1.4) + 's';
+      heartLayer.appendChild(h);
+      setTimeout(() => h.remove(), 4200);
+    }
+  }
+  function wireHeartButton(id){
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      const rect = btn.getBoundingClientRect();
+      burstHearts(rect.left + rect.width/2, rect.top);
+    });
+  }
+  wireHeartButton('love-btn');
+  wireHeartButton('love-btn-2');
+
+  // ---------- moon phase ----------
+  function getMoonPhase(date){
+    const synodic = 29.53058867;
+    const knownNewMoon = Date.UTC(2000,0,6,18,14,0);
+    const diffDays = (date.getTime() - knownNewMoon) / 86400000;
+    let phase = (diffDays % synodic) / synodic;
+    if (phase < 0) phase += 1;
+    return phase; // 0 = new, 0.5 = full
+  }
+  function phaseName(p){
+    if (p < 0.02 || p > 0.98) return 'New Moon';
+    if (p < 0.24) return 'Waxing Crescent';
+    if (p < 0.26) return 'First Quarter';
+    if (p < 0.49) return 'Waxing Gibbous';
+    if (p < 0.51) return 'Full Moon';
+    if (p < 0.74) return 'Waning Gibbous';
+    if (p < 0.76) return 'Last Quarter';
+    return 'Waning Crescent';
+  }
+  function drawMoon(phase){
+    const svg = document.getElementById('moon-canvas');
+    const theta = phase * 2 * Math.PI;
+    const r = 46, cx = 50, cy = 50;
+    const rx = Math.abs(r * Math.cos(theta));
+    const sweep1 = phase < 0.5 ? 1 : 0;
+    const sweep2 = phase < 0.5 ? 0 : 1;
+    const path = `M ${cx},${cy-r} A ${r},${r} 0 1 ${sweep1} ${cx},${cy+r} A ${rx},${r} 0 1 ${sweep2} ${cx},${cy-r}`;
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#241636" stroke="#f2b155" stroke-width="1.4"/>
+      <path d="${path}" fill="#f7e9c9"/>
+    `;
+    const illum = Math.round((1 - Math.cos(theta)) / 2 * 100);
+    document.getElementById('moon-phase-name').textContent = phaseName(phase);
+    document.getElementById('moon-illum').textContent = illum + '%';
+  }
+  drawMoon(getMoonPhase(new Date()));
+
+  const starsEl = document.getElementById('stars');
+
+  // ambient drifting glow blobs behind the stars
+  ['a1','a2','a3'].forEach(cls => {
+    const blob = document.createElement('div');
+    blob.className = 'aurora ' + cls;
+    starsEl.appendChild(blob);
+  });
+
+  // twinkling starfield, a few gold ones mixed in
+  for (let i = 0; i < 90; i++){
+    const s = document.createElement('div');
+    s.className = 'star' + (Math.random() < 0.12 ? ' gold' : '');
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    const size = (Math.random()*1.8 + 1).toFixed(1);
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.animationDuration = (2 + Math.random()*3) + 's';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    starsEl.appendChild(s);
+  }
+
+  // occasional shooting stars streaking across the night sky
+  function spawnShootingStar(){
+    const s = document.createElement('div');
+    s.className = 'shooting-star';
+    s.style.top = (Math.random()*40) + '%';
+    s.style.left = (55 + Math.random()*40) + '%';
+    starsEl.appendChild(s);
+    requestAnimationFrame(() => s.classList.add('go'));
+    setTimeout(() => s.remove(), 1900);
+  }
+  function scheduleShootingStar(){
+    const delay = 3500 + Math.random()*5000;
+    setTimeout(() => {
+      spawnShootingStar();
+      scheduleShootingStar();
+    }, delay);
+  }
+  scheduleShootingStar();
+
+  // ---------- spin wheel ----------
+  const options = CONFIG.spinOptions;
+  const colors = ['#ec4899','#f2b155','#7dd3c0','#f79ba0','#a5d8ff','#c9b6e3'];
+  const wheelSvg = document.getElementById('wheel');
+  const segAngle = 360 / options.length;
+
+  // Break a label into up to 2 balanced lines so long option names
+  // don't overlap into neighboring wheel segments.
+  function wrapLabel(text){
+    const words = text.split(' ');
+    if (words.length <= 1 || text.length <= 9) return [text];
+    let bestSplit = 1, bestDiff = Infinity;
+    for (let i = 1; i < words.length; i++){
+      const l1 = words.slice(0, i).join(' ').length;
+      const l2 = words.slice(i).join(' ').length;
+      const diff = Math.abs(l1 - l2);
+      if (diff < bestDiff){ bestDiff = diff; bestSplit = i; }
+    }
+    return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+  }
+
+  let segments = '';
+  options.forEach((opt, i) => {
+    const startAngle = i * segAngle;
+    const endAngle = startAngle + segAngle;
+    const largeArc = segAngle > 180 ? 1 : 0;
+    const toRad = a => (a - 90) * Math.PI / 180;
+    const x1 = 50 + 48 * Math.cos(toRad(startAngle));
+    const y1 = 50 + 48 * Math.sin(toRad(startAngle));
+    const x2 = 50 + 48 * Math.cos(toRad(endAngle));
+    const y2 = 50 + 48 * Math.sin(toRad(endAngle));
+    segments += `<path d="M50,50 L${x1},${y1} A48,48 0 ${largeArc} 1 ${x2},${y2} Z" fill="${colors[i % colors.length]}"/>`;
+    const midAngle = startAngle + segAngle/2;
+    const tx = 50 + 31 * Math.cos(toRad(midAngle));
+    const ty = 50 + 31 * Math.sin(toRad(midAngle));
+    const lines = wrapLabel(opt);
+    const longest = Math.max(...lines.map(l => l.length));
+    // shrink further if a line is still long, and if there are many segments
+    let fontSize = 3.6 - Math.max(0, longest - 9) * 0.12 - Math.max(0, options.length - 6) * 0.15;
+    fontSize = Math.max(2.2, Math.min(3.6, fontSize));
+    const lineHeight = fontSize * 1.05;
+    const firstDy = lines.length > 1 ? -lineHeight / 2 : 0;
+    segments += `<text x="${tx}" y="${ty}" font-size="${fontSize}" fill="#fff" font-weight="700" text-anchor="middle" transform="rotate(${midAngle} ${tx} ${ty})">`;
+    lines.forEach((line, li) => {
+      const dy = li === 0 ? firstDy : lineHeight;
+      segments += `<tspan x="${tx}" dy="${dy}">${line}</tspan>`;
+    });
+    segments += `</text>`;
+  });
+  wheelSvg.innerHTML = segments;
+
+  let currentRotation = 0;
+  const spinBtn = document.getElementById('spin-btn');
+  spinBtn.addEventListener('click', () => {
+    spinBtn.disabled = true;
+    const winnerIndex = Math.floor(Math.random() * options.length);
+    const targetSegmentCenter = winnerIndex * segAngle + segAngle/2;
+    const spins = 5;
+    const finalRotation = currentRotation + (360 * spins) + (360 - targetSegmentCenter) - (currentRotation % 360);
+    currentRotation = finalRotation;
+    wheelSvg.style.transform = `rotate(${finalRotation}deg)`;
+    document.getElementById('wheel-result').textContent = '';
+    setTimeout(() => {
+      document.getElementById('wheel-result').textContent = `Our next adventure: ${options[winnerIndex]} 💕`;
+      const rect = spinBtn.getBoundingClientRect();
+      burstHearts(rect.left + rect.width/2, rect.top, 10);
+      spinBtn.disabled = false;
+    }, 4600);
+  });
+
+  // ---------- compatibility calculator ----------
+  function hashScore(a,b){
+    const str = a.trim().toLowerCase() + '+' + b.trim().toLowerCase();
+    let hash = 0;
+    for (let i = 0; i < str.length; i++){
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return 65 + (hash % 34); // score between 65 and 98, always kind
+  }
+  document.getElementById('compat-btn').addEventListener('click', () => {
+    const a = document.getElementById('compat-a').value || CONFIG.yourName;
+    const b = document.getElementById('compat-b').value || CONFIG.partnerName;
+    const score = hashScore(a,b);
+    const ring = document.getElementById('compat-ring');
+    const pctEl = document.getElementById('compat-pct');
+    ring.style.setProperty('--pct', 0);
+    let current = 0;
+    const timer = setInterval(() => {
+      current += 2;
+      if (current >= score){ current = score; clearInterval(timer); }
+      ring.style.setProperty('--pct', current);
+      pctEl.textContent = current + '%';
+    }, 20);
+    const msgs = score > 90
+      ? "Basically written in the stars."
+      : score > 80
+      ? "A love worth every mile between you."
+      : "Still pretty great — and growing every day.";
+    document.getElementById('compat-msg').textContent = msgs;
+    document.getElementById('compat-result').classList.add('show');
+  });
+
+  // ---------- scroll reveal ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in'); });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // ---------- nav dots ----------
+  const navLinks = document.querySelectorAll('#nav-dots a');
+  const sections = document.querySelectorAll('.section');
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        navLinks.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector(`#nav-dots a[href="#${entry.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(s => navObserver.observe(s));
+
+  // ---------- mini player ("mini Spotify") ----------
+  const playlist = CONFIG.playlist;
+  const audio = new Audio();
+  let trackIndex = 0;
+  let hasStarted = false;
+
+  const playerEl = document.getElementById('player');
+  const playBtn = document.getElementById('p-play');
+  const prevBtn = document.getElementById('p-prev');
+  const nextBtn = document.getElementById('p-next');
+  const expandBtn = document.getElementById('p-expand');
+  const minimizeBtn = document.getElementById('p-minimize');
+  const miniDot = document.getElementById('p-mini-dot');
+  const titleEl = document.getElementById('p-title');
+  const artistEl = document.getElementById('p-artist');
+  const seekEl = document.getElementById('p-seek');
+  const currentTimeEl = document.getElementById('p-current');
+  const durationEl = document.getElementById('p-duration');
+  const volumeEl = document.getElementById('p-volume');
+  const playlistEl = document.getElementById('p-playlist');
+  const startHint = document.getElementById('player-start-hint');
+
+  function fmtTime(sec){
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ':' + String(s).padStart(2,'0');
+  }
+
+  function renderPlaylist(){
+    playlistEl.innerHTML = '';
+    playlist.forEach((track, i) => {
+      const row = document.createElement('div');
+      row.className = 'playlist-item' + (i === trackIndex ? ' active' : '');
+      row.innerHTML = `
+        <span class="idx">${i+1}</span>
+        <div class="info">
+          <div class="t">${track.title}</div>
+          <div class="a">${track.artist || ''}</div>
+        </div>
+        <div class="eq"><span></span><span></span><span></span></div>
+      `;
+      row.addEventListener('click', () => loadTrack(i, true));
+      playlistEl.appendChild(row);
+    });
+  }
+
+  function loadTrack(index, autoplay){
+    if (playlist.length === 0) return;
+    trackIndex = (index + playlist.length) % playlist.length;
+    const track = playlist[trackIndex];
+    audio.src = track.src;
+    titleEl.textContent = track.title;
+    artistEl.textContent = track.artist || '';
+    renderPlaylist();
+    if (autoplay) audio.play().catch(()=>{});
+  }
+
+  function updatePlayState(){
+    const playing = !audio.paused && !audio.ended;
+    playerEl.classList.toggle('playing', playing);
+    playBtn.textContent = playing ? '⏸' : '▶';
+    if (miniDot) miniDot.classList.toggle('paused', !playing);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!hasStarted){
+      hasStarted = true;
+      if (!audio.src) loadTrack(0, false);
+      startHint.classList.remove('show');
+    }
+    if (audio.paused){
+      audio.play().catch(()=>{});
+    } else {
+      audio.pause();
+    }
+  });
+  prevBtn.addEventListener('click', () => loadTrack(trackIndex - 1, true));
+  nextBtn.addEventListener('click', () => loadTrack(trackIndex + 1, true));
+  audio.addEventListener('ended', () => loadTrack(trackIndex + 1, true));
+  audio.addEventListener('play', updatePlayState);
+  audio.addEventListener('pause', updatePlayState);
+
+  expandBtn.addEventListener('click', () => {
+    playerEl.classList.toggle('expanded');
+    expandBtn.textContent = playerEl.classList.contains('expanded') ? '▼' : '▲';
+  });
+
+  // ---- minimize into a small floating circle, tap it to pop back open ----
+  minimizeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playerEl.classList.remove('expanded');
+    expandBtn.textContent = '▲';
+    playerEl.classList.add('minimized');
+  });
+  playerEl.addEventListener('click', (e) => {
+    if (playerEl.classList.contains('minimized')){
+      playerEl.classList.remove('minimized');
+    }
+  });
+
+  audio.addEventListener('loadedmetadata', () => {
+    seekEl.max = Math.floor(audio.duration) || 0;
+    durationEl.textContent = fmtTime(audio.duration);
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (!seekEl.matches(':active')){
+      seekEl.value = Math.floor(audio.currentTime);
+    }
+    currentTimeEl.textContent = fmtTime(audio.currentTime);
+  });
+  seekEl.addEventListener('input', () => {
+    audio.currentTime = Number(seekEl.value);
+  });
+
+  audio.volume = Number(volumeEl.value) / 100;
+  volumeEl.addEventListener('input', () => {
+    audio.volume = Number(volumeEl.value) / 100;
+  });
+
+  if (playlist.length > 0){
+    loadTrack(0, false);
+    setTimeout(() => startHint.classList.add('show'), 1200);
+    setTimeout(() => startHint.classList.remove('show'), 6000);
+  } else {
+    titleEl.textContent = 'Add songs to /music';
+    artistEl.textContent = 'then list them in CONFIG.playlist';
+  }
+
+});
+</script>
+</body>
+</html>

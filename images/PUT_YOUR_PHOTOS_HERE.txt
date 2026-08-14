@@ -1,0 +1,2 @@
+Put your photos here (e.g. photo1.jpg, photo2.jpg...).
+Then list the filenames in the CONFIG.photos array inside index.html.
